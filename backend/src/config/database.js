@@ -517,6 +517,23 @@ export async function initializeDatabase() {
     // -----------------------------------
 
     // --- MIGRATION FOR ITEM DESCRIPTIONS ---
+    // --- MIGRATION FOR HOURGLASS OF REBIRTH ---
+    // Stores the IST date on which the user last earned this once-per-day item.
+    try {
+      if (db.type === 'postgres') {
+        await db.exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_hourglass_awarded_date TEXT`);
+      } else {
+        const columns = await db.query("PRAGMA table_info(users)");
+        if (!columns.some(col => col.name === 'last_hourglass_awarded_date')) {
+          console.log('Migrating: Adding last_hourglass_awarded_date...');
+          await db.exec("ALTER TABLE users ADD COLUMN last_hourglass_awarded_date TEXT");
+        }
+      }
+    } catch (err) {
+      console.error('Migration Error (Hourglass of Rebirth):', err.message);
+    }
+    // ------------------------------------------
+
     try {
       console.log('Migrating: Fixing item descriptions to match static mapping...');
       // Execute a single transaction if possible, or execute individually

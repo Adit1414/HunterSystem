@@ -129,7 +129,15 @@ export const ITEM_DESCRIPTIONS = {
   'Shadow Extract': 'A concentrated essence of shadow capable of transforming mana beyond its natural limits.',
   'Dimensional Rift Key': 'A forbidden key said to unlock passages between distant dimensions.',
   'Job Change Stone': 'A mysterious stone capable of reshaping a hunter\'s very path of power.',
-  'Monarch\'s Blessing': 'A fragment of a Monarch\'s power that temporarily elevates the one who consumes it.'
+  'Monarch\'s Blessing': 'A fragment of a Monarch\'s power that temporarily elevates the one who consumes it.',
+  'Hourglass of Rebirth': 'A single-use hourglass that restores every daily quest for the current day without taking back any XP already earned.'
+};
+
+export const HOURGLASS_OF_REBIRTH = {
+  name: 'Hourglass of Rebirth',
+  description: ITEM_DESCRIPTIONS['Hourglass of Rebirth'],
+  rarity: 'legendary',
+  type: 'consumable'
 };
 
 /**

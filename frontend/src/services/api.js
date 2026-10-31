@@ -151,6 +151,11 @@ export const chooseItem = async (choiceId, itemData) => {
   return response.data;
 };
 
+export const useItem = async (id) => {
+  const response = await api.post(`/items/${id}/use`);
+  return response.data;
+};
+
 export const getItemStats = async () => {
   const response = await api.get('/items/stats/summary');
   return response.data;

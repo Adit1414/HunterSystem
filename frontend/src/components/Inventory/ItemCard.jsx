@@ -15,9 +15,11 @@ function ItemCard({ item, onUse, onEquip }) {
 
     const borderColor = rarityColors[item.rarity.toLowerCase()] || 'var(--border-color)';
     const isStreakFreeze = item.name === "Ice Monarch's blessing";
+    const isHourglass = item.name === 'Hourglass of Rebirth';
+    const itemType = item.type.toLowerCase();
     const nameStyle = { 
         color: borderColor,
-        textShadow: isStreakFreeze ? '0 0 8px rgba(100, 200, 255, 0.8)' : 'none'
+        textShadow: isStreakFreeze ? '0 0 8px rgba(100, 200, 255, 0.8)' : isHourglass ? '0 0 8px rgba(255, 196, 80, 0.8)' : 'none'
     };
 
     return (
@@ -44,12 +46,12 @@ function ItemCard({ item, onUse, onEquip }) {
             )}
 
             <div className="item-actions" style={{ alignItems: 'center' }}>
-                {item.type === 'Consumable' && (
+                {itemType === 'consumable' && isHourglass && (
                     <button className="btn btn-primary btn-sm" onClick={() => onUse(item.id)}>
                         Use
                     </button>
                 )}
-                {(item.type === 'Weapon' || item.type === 'Armor') && (
+                {(itemType === 'weapon' || itemType === 'armor') && (
                     <button className="btn btn-secondary btn-sm" onClick={() => onEquip(item.id)}>
                         Equip
                     </button>

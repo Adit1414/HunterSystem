@@ -9,6 +9,7 @@ import {
   getItemById,
   deleteItem,
   chooseItem,
+  useItem,
   getItemStats
 } from '../controllers/itemController.js';
 
@@ -19,5 +20,6 @@ router.get('/stats/summary', getItemStats); // Moved up to prioritize static rou
 router.get('/:id', getItemById);
 router.delete('/:id', deleteItem);
 router.post('/choose', chooseItem);
+router.post('/:id/use', useItem);
 
 export default router;

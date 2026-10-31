@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ItemCard from './ItemCard';
+import { useItem } from '../../services/api';
 import './Inventory.css';
 
 function Inventory({ items, onItemsChange }) {
@@ -26,9 +27,15 @@ function Inventory({ items, onItemsChange }) {
         }
     });
 
-    const handleUse = (id) => {
-        console.log(`Used item ${id}`);
-        // Implement use logic
+    const handleUse = async (id) => {
+        try {
+            const result = await useItem(id);
+            await onItemsChange();
+            alert(result.message);
+        } catch (error) {
+            console.error('Failed to use item:', error);
+            alert(error.response?.data?.error || 'Failed to use item.');
+        }
     };
 
     const handleEquip = (id) => {

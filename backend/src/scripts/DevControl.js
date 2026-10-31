@@ -22,11 +22,11 @@ const NEW_TOTAL_XP = null; // Example: 5000
 // --- OPTION 2: UPDATE ATTRIBUTES ---
 // Set specific attributes to new values. Set to null to leave unchanged.
 const NEW_ATTRIBUTES = {
-    strength: 29,      // Example: 50
-    creation: 81,
-    network: 43,
-    vitality: 37,
-    intelligence: 110,
+    strength: 28,      // Example: 50
+    creation: 79,
+    network: 38,
+    vitality: 33,
+    intelligence: 107,
     stat_points: null    // Unspent points
 };
 

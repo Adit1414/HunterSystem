@@ -76,6 +76,36 @@ export const chooseItem = async (req, res) => {
     }
 };
 
+export const useItem = async (req, res) => {
+    try {
+        const userId = req.dbUserId;
+        const item = await Item.getById(req.params.id, userId);
+        if (!item) return res.status(404).json({ error: 'Item not found' });
+        if (item.name !== 'Hourglass of Rebirth') {
+            return res.status(400).json({ error: 'This item cannot be used.' });
+        }
+
+        await db.transaction(async (tx) => {
+            // History and earned XP remain intact; only daily quest availability is restored.
+            await tx.run(
+                `UPDATE quests
+                 SET status = 'active', completed_at = NULL, xp_awarded = NULL
+                 WHERE user_id = ? AND type = 'daily'`,
+                [userId]
+            );
+            await tx.run('DELETE FROM items WHERE id = ? AND user_id = ?', [item.id, userId]);
+        });
+
+        res.json({
+            message: 'The Hourglass of Rebirth restores all daily quests. Previously earned XP remains yours.',
+            itemUsed: item.id
+        });
+    } catch (error) {
+        console.error('Error using item:', error);
+        res.status(500).json({ error: 'Failed to use item' });
+    }
+};
+
 export const getItemStats = async (req, res) => {
     try {
         const stats = await Item.getStats(req.dbUserId);

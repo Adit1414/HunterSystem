@@ -3,9 +3,14 @@ import db from '../config/database.js';
 import Quest from '../models/Quest.js';
 import User from '../models/User.js';
 import { calculateQuestXP } from '../services/progressionEngine.js';
-import { generateQuestRewards } from '../services/rewardGenerator.js';
+import { generateQuestRewards, HOURGLASS_OF_REBIRTH } from '../services/rewardGenerator.js';
 import { generateQuestFlavor } from '../services/aiFlavorGenerator.js';
 import { GAME_CONSTANTS } from '../config/gameConstants.js';
+
+const getIstDateString = (date = new Date()) => {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    return new Date(date.getTime() + istOffsetMs).toISOString().split('T')[0];
+};
 
 export const getAllQuests = async (req, res) => {
     try {
@@ -320,12 +325,49 @@ export const completeQuest = async (req, res) => {
         }
 
         const rewards = generateQuestRewards(quest.difficulty, specialRewards);
+        let earnedHourglass = false;
 
         await db.transaction(async (tx) => {
             const nowIso = new Date().toISOString();
             await tx.run(`UPDATE quests SET status = 'completed', completed_at = ?, xp_awarded = ? WHERE id = ?`, [nowIso, xpGained, quest.id]);
             await tx.run(`INSERT INTO quest_history (user_id, quest_id, type, completed_at) VALUES (?, ?, ?, ?)`, [userId, quest.id, quest.type, nowIso]);
+
+            if (quest.type === 'daily') {
+                // Quest history remains after an Hourglass reset, preventing a second award today.
+                const dailyHistory = await tx.query(
+                    `SELECT completed_at FROM quest_history WHERE user_id = ? AND type = 'daily'`,
+                    [userId]
+                );
+                const today = getIstDateString();
+                const completedToday = dailyHistory.filter(({ completed_at }) =>
+                    completed_at && getIstDateString(new Date(completed_at)) === today
+                ).length;
+
+                if (completedToday >= 5) {
+                    const awardResult = await tx.run(
+                        `UPDATE users
+                         SET last_hourglass_awarded_date = ?
+                         WHERE id = ?
+                           AND (last_hourglass_awarded_date IS NULL OR last_hourglass_awarded_date <> ?)`,
+                        [today, userId, today]
+                    );
+
+                    if (awardResult.changes > 0) {
+                        const hourglass = { id: randomUUID(), ...HOURGLASS_OF_REBIRTH };
+                        await tx.run(
+                            `INSERT INTO items (id, user_id, name, description, rarity, type, obtained_at)
+                             VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+                            [hourglass.id, userId, hourglass.name, hourglass.description, hourglass.rarity, hourglass.type]
+                        );
+                        rewards.items.push(hourglass);
+                        specialRewards.push({ type: 'hourglass_of_rebirth', message: 'All 5 daily quests completed! You received an Hourglass of Rebirth.' });
+                        earnedHourglass = true;
+                    }
+                }
+            }
+
             for (const item of rewards.items) {
+                if (item.name === HOURGLASS_OF_REBIRTH.name) continue;
                 await tx.run(`INSERT INTO items (id, user_id, name, description, rarity, type, obtained_at) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`, [item.id, userId, item.name, item.description, item.rarity, item.type]);
             }
         });
@@ -342,7 +384,7 @@ export const completeQuest = async (req, res) => {
                 statPointsGained: 0,
                 statChanges: xpResult.statChanges
             } : null,
-            rewards: { items: rewards.items, special: specialRewards },
+            rewards: { items: rewards.items, special: specialRewards, earnedHourglass },
             user: {
                 level: updatedUser.level,
                 xp: updatedUser.xp,
