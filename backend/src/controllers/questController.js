@@ -6,6 +6,7 @@ import { calculateQuestXP } from '../services/progressionEngine.js';
 import { generateQuestRewards, HOURGLASS_OF_REBIRTH } from '../services/rewardGenerator.js';
 import { generateQuestFlavor } from '../services/aiFlavorGenerator.js';
 import { GAME_CONSTANTS } from '../config/gameConstants.js';
+import { isStreakMilestone } from '../services/streakMilestones.js';
 
 const getIstDateString = (date = new Date()) => {
     const istOffsetMs = 5.5 * 60 * 60 * 1000;
@@ -308,19 +309,7 @@ export const completeQuest = async (req, res) => {
             newStreak = simStreak;
         }
 
-        const isStreakThreshold = (streak) => {
-            if (streak === 5) return true;
-            if (streak >= 15) {
-                let val = 15;
-                while (val <= streak) {
-                    if (val === streak) return true;
-                    val *= 2;
-                }
-            }
-            return false;
-        };
-
-        if (newStreak > oldStreak && isStreakThreshold(newStreak)) {
+        if (newStreak > oldStreak && isStreakMilestone(newStreak)) {
             specialRewards.push({ type: 'streak_freeze', message: `Streak reached ${newStreak} Days!` });
         }
 

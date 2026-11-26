@@ -330,12 +330,13 @@ export class User {
     `, [id]);
 
     const dailyCompletions = await db.query(`
-      SELECT completed_at 
+      SELECT completed_at, quest_id
       FROM quest_history
       WHERE user_id = ? AND type = 'daily'
     `, [id]);
 
     const countsByDate = {};
+    const blessingDates = {};
     const istOffsetMs = 5.5 * 60 * 60 * 1000;
 
     dailyCompletions.forEach(q => {
@@ -344,6 +345,7 @@ export class User {
       const istDate = new Date(qDate.getTime() + istOffsetMs);
       const dateStr = istDate.toISOString().split('T')[0];
       countsByDate[dateStr] = (countsByDate[dateStr] || 0) + 1;
+      if (q.quest_id === 'streak-freeze') blessingDates[dateStr] = true;
     });
 
     let currentStreak = 0;
@@ -373,7 +375,7 @@ export class User {
       }
     }
 
-    return { quests: questStats, items: itemStats, streak: currentStreak, history: countsByDate };
+    return { quests: questStats, items: itemStats, streak: currentStreak, history: countsByDate, blessingDates };
   }
 }
 

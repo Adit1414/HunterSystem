@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './ActivityCalendar.css';
 
-const ActivityCalendar = ({ history }) => {
+const ActivityCalendar = ({ history, blessingDates = {} }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const year = currentDate.getFullYear();
@@ -34,6 +34,7 @@ const ActivityCalendar = ({ history }) => {
       date: d, 
       dateStr,
       completions,
+      blessingUsed: !!blessingDates[dateStr],
       isActive: completions >= 3,
       key: `day-${d}`
     });
@@ -72,13 +73,21 @@ const ActivityCalendar = ({ history }) => {
         {days.map((day) => (
           <div 
             key={day.key} 
-            className={`calendar-day ${day.padded ? 'padded' : ''} ${!day.padded ? (day.isActive ? 'active-day' : 'inactive-day') : ''}`}
-            title={!day.padded ? `${day.dateStr}: ${day.completions} daily quests completed` : ''}
+            className={`calendar-day ${day.padded ? 'padded' : ''} ${!day.padded ? (day.isActive ? 'active-day' : 'inactive-day') : ''} ${day.blessingUsed ? 'blessing-day' : ''}`}
+            title={!day.padded ? (day.blessingUsed ? `${day.dateStr}: Ice Monarch's Blessing used — streak protected` : `${day.dateStr}: ${day.completions} daily quests completed`) : ''}
+            aria-label={day.blessingUsed ? `${day.dateStr}: Ice Monarch's Blessing used, streak protected` : undefined}
           >
+            {day.blessingUsed && (
+              <svg className="calendar-icicles" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0H100V7L93 5 89 26 84 7 76 5 72 17 67 5 58 8 53 32 47 6 36 5 31 22 26 6 17 8 12 29 7 6 0 8Z" />
+                <path d="M0 100H100V93L92 95 87 78 82 94 70 93 65 83 60 95 46 92 41 76 36 94 23 93 18 81 13 95 0 92Z" />
+              </svg>
+            )}
             {!day.padded && <span>{day.date}</span>}
           </div>
         ))}
       </div>
+      <p className="calendar-blessing-legend">❄ Icicles mark days protected by Ice Monarch’s Blessing.</p>
     </div>
   );
 };

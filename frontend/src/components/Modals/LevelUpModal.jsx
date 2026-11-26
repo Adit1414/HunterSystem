@@ -15,12 +15,7 @@ function LevelUpModal({ data, onClose }) {
 
                 <div className="stats-increase">
                     <h3>Rewards</h3>
-                    <div className="stat-points-reward">
-                        <span className="plus-icon">+</span>
-                        <span className="points-val">5</span>
-                        <span className="points-label">Stat Points</span>
-                    </div>
-                    <p className="points-hint">Allocate them in your Dashboard</p>
+                    <p className="points-hint">Attribute points are allocated automatically based on your quest activity.</p>
                 </div>
 
                 <div className="modal-actions">

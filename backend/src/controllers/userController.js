@@ -21,6 +21,7 @@ export const getUserProgress = async (req, res) => {
         if (!retroConfig && stats.streak >= 5) {
             let freezesToGive = 0;
             if (stats.streak >= 5) freezesToGive = 1;
+            if (stats.streak >= 10) freezesToGive++;
             let val = 15;
             while (val <= stats.streak) {
                 freezesToGive++;
@@ -78,7 +79,7 @@ export const getUserProgress = async (req, res) => {
                     statPoints: user.stat_points || 0
                 }
             },
-            stats: { quests: stats.quests, items: stats.items, streak: stats.streak, history: stats.history },
+            stats: { quests: stats.quests, items: stats.items, streak: stats.streak, history: stats.history, blessingDates: stats.blessingDates },
             retroactiveRewards
         });
     } catch (error) {

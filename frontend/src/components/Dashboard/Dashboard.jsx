@@ -156,7 +156,7 @@ function Dashboard({ user, stats, onRefresh }) {
       </div>
 
       {/* Activity Calendar */}
-      <ActivityCalendar history={stats?.history} />
+      <ActivityCalendar history={stats?.history} blessingDates={stats?.blessingDates} />
     </div>
   );
 }
