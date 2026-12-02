@@ -1,4 +1,5 @@
 import React from 'react';
+import ItemArtwork from './ItemArtwork';
 
 /**
  * ItemCard Component
@@ -23,7 +24,8 @@ function ItemCard({ item, onUse, onEquip }) {
     };
 
     return (
-        <div className="card item-card" style={{ borderColor: borderColor }}>
+        <div className="card item-card" style={{ borderColor: borderColor, '--item-rarity-color': borderColor }}>
+            <ItemArtwork item={item} />
             <div className="item-header">
                 <span className="badge" style={{ backgroundColor: borderColor, color: 'white' }}>
                     {item.rarity.charAt(0).toUpperCase() + item.rarity.slice(1)}
